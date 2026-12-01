@@ -10,6 +10,7 @@ var ICON = {
   mine: '<path d="M6 3h12v18l-6-4.5L6 21zM9.5 8.5h5"/>',
   chart: '<path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/>',
   listening: '<path d="M4 18v-5a8 8 0 0 1 16 0v5M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
+  reading: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/>',
   speaking: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>'
 };
 var SECTIONS = [
@@ -20,6 +21,7 @@ var SECTIONS = [
   { id: "a2", label: "A2", icon: "books", href: "a2.html", skills: [
     { id: "words", label: "Soʻzlar", icon: "book", href: "a2.html" },
     { id: "listening", label: "Listening", icon: "listening", href: "a2-listening.html" },
+    { id: "reading", label: "Reading", icon: "reading", href: "a2-reading.html" },
     { id: "speaking", label: "Speaking", icon: "speaking", href: "a2-speaking.html" }
   ] }
 ];

@@ -12,6 +12,7 @@
   --c-a2:#2b5a8a; --c-a2-s:#dbe6f2;
   --c-lis:#6b4a8f; --c-lis-s:#e7def1;
   --c-spk:#9c3d5a; --c-spk-s:#f4dce4;
+  --c-rd:#1d6a7a; --c-rd-s:#d5e9ee;
   --c-my:#2f6b3a; --c-my-s:#dcebdc;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -20,6 +21,7 @@
   --c-a2:#8fb8e8; --c-a2-s:#1f2b3a;
   --c-lis:#c2a3e6; --c-lis-s:#2c2438;
   --c-spk:#ef9ab4; --c-spk-s:#3a2229;
+  --c-rd:#86cfdc; --c-rd-s:#1c3136;
   --c-my:#8ed49a; --c-my-s:#1f2e22;
 }}
 :root[data-theme="dark"]{
@@ -28,6 +30,7 @@
   --c-a2:#8fb8e8; --c-a2-s:#1f2b3a;
   --c-lis:#c2a3e6; --c-lis-s:#2c2438;
   --c-spk:#ef9ab4; --c-spk-s:#3a2229;
+  --c-rd:#86cfdc; --c-rd-s:#1c3136;
   --c-my:#8ed49a; --c-my-s:#1f2e22;
 }
 .home{display:flex;flex-direction:column;gap:18px;padding-top:22px}
@@ -106,6 +109,7 @@
 .course.k-a1{--c:var(--c-a1);--cs:var(--c-a1-s)}
 .course.k-a2{--c:var(--c-a2);--cs:var(--c-a2-s)}
 .course.k-lis{--c:var(--c-lis);--cs:var(--c-lis-s)}
+.course.k-rd{--c:var(--c-rd);--cs:var(--c-rd-s)}
 .course.k-spk{--c:var(--c-spk);--cs:var(--c-spk-s)}
 .course.k-my{--c:var(--c-my);--cs:var(--c-my-s)}
 .course.k-game{--c:var(--gold);--cs:var(--c-a1-s)}
@@ -180,6 +184,7 @@ var COURSES = [
   { id: "a1", cls: "k-a1", key: "a1words.v1", title: "A1 soʻzlar", sub: "24 unit, 1372 ta soʻz", icon: "book", href: "words.html", n: 1372, kind: "words", unit: "soʻz" },
   { id: "a2", cls: "k-a2", key: "a2words.v1", title: "A2 soʻzlar", sub: "24 unit, 1028 ta soʻz", icon: "books", href: "a2.html", n: 1028, kind: "words", unit: "soʻz" },
   { id: "lis", cls: "k-lis", key: "a2listening.v1", title: "A2 Listening", sub: "Tinglab tushunish", icon: "listening", href: "a2-listening.html", n: 48, kind: "lesson" },
+  { id: "rd", cls: "k-rd", key: "a2reading.v1", title: "A2 Reading", sub: "Oʻqib tushunish", icon: "reading", href: "a2-reading.html", n: 48, kind: "lesson" },
   { id: "spk", cls: "k-spk", key: "a2speaking.v1", title: "A2 Speaking", sub: "24 mavzu, 96 savol", icon: "speaking", href: "a2-speaking.html", n: 24, kind: "lesson" },
   { id: "games", cls: "k-game", key: "games.v1", title: "Oʻyinlar", sub: "Oʻynab oʻrganamiz", icon: "game", href: "games.html", kind: "game" },
   { id: "my", cls: "k-my", key: "my.v1", title: "Mening soʻzlarim", sub: "Oʻzim qoʻshgan soʻzlar", icon: "mine", href: "my.html#lugat", kind: "my" }
@@ -309,6 +314,7 @@ function render() {
 function iconOf(sec, skill) {
   if (sec === "verbs") return "verbs";
   if (skill === "listening") return "listening";
+  if (skill === "reading") return "reading";
   if (skill === "speaking") return "speaking";
   return sec === "a2" ? "books" : "book";
 }

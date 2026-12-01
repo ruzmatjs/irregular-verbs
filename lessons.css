@@ -48,6 +48,25 @@
 .ans .wrong span{border-color:var(--bad)!important;background:var(--bad-soft)!important}
 .ans .wrong span::after{content:" ✗";color:var(--bad);font-weight:700}
 .q .note{font-size:.84rem;color:var(--muted);margin:8px 0 0}
+/* kitobdagi boʻsh joyli topshiriq */
+.gtitle{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0}
+.gtitle.more{border-top:1px solid var(--line);padding-top:16px}
+.gform .hint{margin:4px 0 12px}
+.gaps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gaps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 8px;align-items:baseline}
+.gaps .gn{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;align-self:center}
+.gaps .gl{font-size:.96rem;line-height:2.1}
+.gap{font:inherit;font-weight:600;width:9.5em;max-width:100%;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;line-height:1.3}
+.gap:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.gaps .good .gap{border-color:var(--ok);background:var(--ok-soft);color:var(--fg);opacity:1}
+.gaps .wrong .gap{border-color:var(--bad);background:var(--bad-soft);color:var(--fg);opacity:1;text-decoration:line-through}
+.gaps .good .gn{background:var(--ok-soft);color:var(--ok)}
+.gaps .wrong .gn{background:var(--bad-soft);color:var(--bad)}
+.gaps .note{grid-column:2;font-size:.84rem;color:var(--muted);margin:2px 0 0}
+.gaps .note b{color:var(--bad);font-weight:600}
+.lnk{appearance:none;border:0;background:none;font:inherit;color:var(--accent);padding:0;cursor:pointer;text-align:left}
+.lnk:hover{text-decoration:underline}
+.gform+.q{border-top:1px solid var(--line);padding-top:16px}
 .script{list-style:none;margin:12px -8px 0 0;padding:0 8px 0 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .script li{flex:0 0 auto}
 .wrap:has(#v-lesson:not([hidden])){padding-bottom:8px}
@@ -116,3 +135,25 @@
 .lesson .nt{flex:0 0 auto;color:var(--gold)}
 .model{padding:14px 16px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0}
 .model p{margin:0}
+
+/* reading: matn chapda (kompyuterda qotib turadi, oʻz ichida suriladi), savollar oʻngda */
+.rbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rtz{font-size:.86rem;color:var(--muted)}
+.rbody{padding-top:4px}
+.rtitle{font-family:var(--display);font-size:1.25rem;line-height:1.3;margin:12px 0 10px;text-wrap:balance}
+.rp{font-family:var(--display);font-size:1.04rem;line-height:1.7;margin:0 0 14px}
+.rp+.uz{margin:-8px 0 16px;padding:8px 12px;border-left:3px solid var(--accent-soft);font-size:.9rem;line-height:1.55;color:var(--muted)}
+.rbody .uz[hidden]{display:none}
+@media (min-width:860px){
+  .rgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .rtext{position:sticky;top:calc(var(--hh,148px) + 12px)}
+  .rbody{max-height:calc(100vh - var(--hh,148px) - 110px);max-height:calc(100dvh - var(--hh,148px) - 110px);overflow-y:auto;overscroll-behavior:contain;
+    margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+}
+.ans.tf{flex-direction:row;flex-wrap:wrap;gap:6px}
+.ans.tf label{flex:1 1 0;min-width:84px}
+.ans.tf label span{text-align:center;padding:9px 8px;font-size:.9rem;font-weight:500}
+.tfng{margin-bottom:16px;font-size:.88rem}
+.tfng dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.tfng dt{font-weight:600;color:var(--accent)}
+.tfng dd{margin:0;color:var(--muted)}

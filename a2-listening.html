@@ -35,6 +35,7 @@
 <script src="ui.js"></script>
 <script src="a2-units.js"></script>
 <script src="a2-listening-data.js"></script>
+<script src="a2-listening-tasks.js"></script>
 
 <div class="wrap">
 
@@ -94,8 +95,10 @@ var KEY = "a2listening.v1";
    { id: "sb-01", u: 1, book: "Student's Book", title: "...", dur: 131 (soniya),
      audio: "audio/a2/student/unit-01.mp3",   — ixtiyoriy; boʻlmasa matnni brauzer ovozi oʻqiydi
      lines: [["Kim", "English", "Oʻzbekcha", 3.5], ...],   — oxirgisi: shu qator boshlanadigan soniya (faqat audio bilan)
-     q: [{ t: "Savol?", o: ["A", "B", "C"], a: 0, why: "izoh (ixtiyoriy)" }, ...] }   — ixtiyoriy */
+     q: [{ t: "Savol?", o: ["A", "B", "C"], a: 0, why: "izoh (ixtiyoriy)" }, ...] }   — ixtiyoriy
+   Kitobdagi boʻsh joyli topshiriq (6 ta) — a2-listening-tasks.js da, dars id si boʻyicha; bu yerda L.g ga ulanadi */
 var LESSONS = AUDIO_LESSONS;
+LESSONS.forEach(function (l) { if (typeof LISTEN_TASKS !== "undefined" && LISTEN_TASKS[l.id]) l.g = LISTEN_TASKS[l.id]; });
 </script>
 <script src="lessons.js"></script>
 <script>
@@ -119,7 +122,8 @@ $("bookTabs").addEventListener("click", function (e) {
   backToList();
 });
 paintBooks();
-function lessonSize(L) { return L.q ? L.q.length + " ta savol" : "Audio · " + Math.floor(L.dur / 60) + ":" + ("0" + L.dur % 60).slice(-2); }
+function qCount(L) { return (L.g ? L.g.items.length : 0) + (L.q ? L.q.length : 0); }
+function lessonSize(L) { return qCount(L) ? qCount(L) + " ta savol" : "Audio · " + Math.floor(L.dur / 60) + ":" + ("0" + L.dur % 60).slice(-2); }
 var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
 var PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 var L = null, line = 0, playing = false, checked = false, rate = store.cfg.rate || 1, audio = null, oneLine = false;
@@ -129,7 +133,7 @@ function openLesson(x) {
   setPlaying(false);
   paintHead(L);
   $("scriptBox").open = false;
-  $("qForm").classList.toggle("noq", !L.q);
+  $("qForm").classList.toggle("noq", !qCount(L));
   renderQuestions();
   renderScript();
   $("script").scrollTop = 0;
@@ -148,31 +152,107 @@ function openLesson(x) {
 }
 
 /* ---------- savollar ---------- */
+/* boʻsh joyga yozilgan javobni solishtirish: katta-kichik harf, £, «on/the/by», soat yozilishi (6:15 = 6.15, 11 = 11.00 = 11 am)
+   va oxiridagi -s farq qilmaydi */
+function normAns(s) {
+  s = String(s).toLowerCase().replace(/[’ʻʼ`]/g, "'").replace(/[£$]/g, " ").replace(/(\d):(\d)/g, "$1.$2");
+  s = s.replace(/o'clock/g, " ").replace(/(\d)\s*[ap]\.?m\.?(?=\s|$)/g, "$1").replace(/^\s*(on|the|a|an|by|at|in|platform|number|no\.?)\s+/g, "").replace(/^\s*(the|a|an)\s+/, "");
+  s = s.replace(/[^a-z0-9.\-]+/g, "").replace(/\.+$/, "").replace(/^(\d+)\.00$/, "$1");
+  if (s.length > 3 && /[a-z]s$/.test(s) && !/ss$/.test(s)) s = s.slice(0, -1);
+  return s;
+}
+function gapOk(it, v) { var n = normAns(v); return !!n && it[2].some(function (a) { return normAns(a) === n; }); }
+/* javob qaysi qatorda aytilganini topish: savollar tartibida, oldingi javobdan keyin qidiriladi */
+function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+/* butun soʻz yoki son boʻyicha: «15» «8.15» ichida, «6» «6.30» ichida topilmaydi; narx soʻralsa avval «£8» qidiriladi */
+function gapRes(it) {
+  var money = /£/.test(it[0]);
+  return it[2].map(function (a) {
+    var k = reEsc(a.toLowerCase()), num = /^\d/.test(a);
+    return new RegExp("(^|[^a-z0-9.])" + (money && num ? "£" : "") + k + (num ? "(?![0-9]|\\.\\d)" : "s?(?![a-z0-9])"));
+  });
+}
+function gapLines() {
+  var from = 0;
+  return L.g.items.map(function (it) {
+    var res = gapRes(it);
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = pass ? 0 : from; i < L.lines.length; i++) {
+        var t = L.lines[i][1].toLowerCase();
+        if (res.some(function (r) { return r.test(t); })) { from = i; return i; }
+      }
+    }
+    return -1;
+  });
+}
+var GLINE = [];
 function renderQuestions() {
-  checked = false;
-  if (!L.q) {
+  checked = false; askedEmpty = false;
+  if (!qCount(L)) {
     $("qBox").innerHTML = '<p class="lede" style="margin:0">Bu darsda hali savollar yoʻq. Audioni tinglang, soʻng matnni ochib qatorma-qator qayta eshiting.</p>';
     $("verdict").hidden = true; $("qErr").hidden = true;
     $("checkBtn").hidden = true; $("retryBtn").hidden = true;
     return;
   }
-  $("qBox").innerHTML = L.q.map(function (q, i) {
-    return '<fieldset class="q" data-i="' + i + '"><legend>' + (i + 1) + ". " + esc(q.t) + '</legend><div class="ans">' + q.o.map(function (o, k) {
-      return '<label><input type="radio" name="q' + i + '" value="' + k + '"><span>' + esc(o) + "</span></label>";
-    }).join("") + "</div></fieldset>";
-  }).join("");
+  var h = "";
+  if (L.g) {
+    GLINE = gapLines();
+    h += '<div class="gform"><p class="gtitle">' + esc(L.g.form) + '</p><p class="hint">Har bir boʻsh joyga <b>bitta soʻz yoki raqam</b> yozing (kitobdagi topshiriq).</p><ol class="gaps">' +
+      L.g.items.map(function (it, i) {
+        return '<li data-g="' + i + '"><span class="gn">' + (i + 1) + '</span><label class="gl">' + (it[0] ? esc(it[0]) + " " : "") +
+          '<input type="text" class="gap" data-g="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' + (i + 1) + "-javob" + '">' +
+          (it[1] ? " " + esc(it[1]) : "") + "</label></li>";
+      }).join("") + "</ol></div>";
+  }
+  if (L.q) {
+    if (L.g) h += '<p class="gtitle more">Qoʻshimcha savollar</p>';
+    h += L.q.map(function (q, i) {
+      return '<fieldset class="q" data-i="' + i + '"><legend>' + ((L.g ? L.g.items.length : 0) + i + 1) + ". " + esc(q.t) + '</legend><div class="ans">' + q.o.map(function (o, k) {
+        return '<label><input type="radio" name="q' + i + '" value="' + k + '"><span>' + esc(o) + "</span></label>";
+      }).join("") + "</div></fieldset>";
+    }).join("");
+  }
+  $("qBox").innerHTML = h;
   $("verdict").hidden = true; $("qErr").hidden = true;
   $("checkBtn").hidden = false; $("retryBtn").hidden = true;
 }
+var askedEmpty = false;
+/* boʻsh joyda Enter — keyingi boʻsh joyga, oxirgisida — tekshirish */
+$("qBox").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" || !e.target.classList.contains("gap")) return;
+  var all = document.querySelectorAll("#qBox .gap"), k = +e.target.getAttribute("data-g");
+  if (k + 1 < all.length) { e.preventDefault(); all[k + 1].focus(); }
+});
+/* «qatorni eshitish» — javob aytilgan joyni qayta tinglash */
+$("qBox").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-line]");
+  if (!b) return;
+  $("scriptBox").open = true;
+  goLine(+b.getAttribute("data-line"));
+  oneLine = !audio;
+  setPlaying(true);
+});
 $("qForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  if (checked || !L.q) return;
-  var picks = L.q.map(function (q, i) { var r = document.querySelector("input[name=q" + i + "]:checked"); return r ? +r.value : -1; });
+  if (checked || !qCount(L)) return;
+  var picks = (L.q || []).map(function (q, i) { var r = document.querySelector("input[name=q" + i + "]:checked"); return r ? +r.value : -1; });
+  var gaps = Array.prototype.map.call(document.querySelectorAll("#qBox .gap"), function (x) { return x.value; });
   var miss = picks.filter(function (p) { return p < 0; }).length;
-  $("qErr").hidden = !miss;
+  var empty = gaps.filter(function (v) { return !v.trim(); }).length;
+  $("qErr").hidden = !miss && (!empty || askedEmpty);
   if (miss) { $("qErr").textContent = "Yana " + miss + " ta savolga javob bering."; return; }
+  if (empty && !askedEmpty) { askedEmpty = true; $("qErr").textContent = empty + " ta boʻsh joy qoldi. Bilmasangiz, yana «Tekshirish» ni bosing."; return; }
   checked = true;
-  var ok = 0;
+  var ok = 0, n = qCount(L);
+  if (L.g) Array.prototype.forEach.call(document.querySelectorAll("#qBox .gaps li"), function (li, i) {
+    var it = L.g.items[i], inp = li.querySelector("input"), good = gapOk(it, gaps[i]);
+    inp.disabled = true;
+    li.classList.add(good ? "good" : "wrong");
+    if (good) ok++;
+    var ln = GLINE[i], note = good ? "" : '<b>Toʻgʻri javob: ' + esc(it[2][0]) + "</b>";
+    if (ln > -1) note += (note ? " · " : "") + '<button type="button" class="lnk" data-line="' + ln + '">▶ ' + esc(L.lines[ln][1]) + "</button>";
+    if (note) li.insertAdjacentHTML("beforeend", '<p class="note">' + note + "</p>");
+  });
   Array.prototype.forEach.call(document.querySelectorAll("#qBox .q"), function (f, i) {
     var q = L.q[i], labs = f.querySelectorAll("label");
     labs[q.a].classList.add("good");
@@ -180,11 +260,11 @@ $("qForm").addEventListener("submit", function (e) {
     Array.prototype.forEach.call(f.querySelectorAll("input"), function (x) { x.disabled = true; });
     if (q.why) f.insertAdjacentHTML("beforeend", '<p class="note">' + esc(q.why) + "</p>");
   });
-  saveResult(L, ok, L.q.length);
+  saveResult(L, ok, n);
   var v = $("verdict");
   v.hidden = false;
-  v.className = "verdict " + (ok === L.q.length ? "good" : "bad");
-  v.textContent = ok + " / " + L.q.length + " toʻgʻri. " + (ok === L.q.length ? "Barakalla!" : "Matnni ochib, yana bir bor tinglang.");
+  v.className = "verdict " + (ok === n ? "good" : "bad");
+  v.textContent = ok + " / " + n + " toʻgʻri. " + (ok === n ? "Barakalla!" : "Matnni ochib, yana bir bor tinglang.");
   $("checkBtn").hidden = true; $("retryBtn").hidden = false;
   $("scriptBox").open = true;
 });

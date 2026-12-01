@@ -58,15 +58,17 @@ Alohida sahifa: https://ruzmatjs.github.io/irregular-verbs/a2.html
 - Bir soʻz bir necha unitda uchrasa, mashqda bir marta soʻraladi va natijasi umumiy; jami sonlar ham takrorsiz
 - Natijalari A1 va feʻllar natijalaridan alohida saqlanadi
 
-## A2 Listening va Speaking
+## A2 Listening, Reading va Speaking
 
-Sahifalar: https://ruzmatjs.github.io/irregular-verbs/a2-listening.html va https://ruzmatjs.github.io/irregular-verbs/a2-speaking.html
+Sahifalar: https://ruzmatjs.github.io/irregular-verbs/a2-listening.html, https://ruzmatjs.github.io/irregular-verbs/a2-reading.html va https://ruzmatjs.github.io/irregular-verbs/a2-speaking.html
 
 - Listening: dialogni tinglash (mp3 yoki brauzer ovozi), tezlik, qatorma-qator oʻtish, savollar, matn va tarjimasi
 - Speaking: 24 mavzu, 96 savol; savolga ovoz chiqarib javob berish, oʻzini yozib eshitish (yozuv hech qayerga yuborilmaydi), har savolga ikkitadan namuna javob (Version A va B), namunani oʻziga moslab «Mening javobim» ga yozib qoʻyish (shu brauzerda saqlanadi)
-- Listening'da Student's Book va Workbook'ning 48 ta audiosi (24 + 24 unit) bor: `audio/a2/student/` va `audio/a2/workbook/` (64 kbps mono mp3), matnlari `a2-listening-data.js` da (audiodan avtomatik chiqarilgan, xato boʻlishi mumkin). Bu darslarda savollar va oʻzbekcha tarjima hali yoʻq: darsga `q` va qatorlarga tarjima qoʻshilsa, sahifa oʻzi koʻrsatadi.
-- Listening darslari ikki tabda: Student's Book va Workbook
-- Yangi dars — listening uchun `a2-listening-data.js` ga, speaking uchun `a2-speaking-data.js` ga qoʻshiladi (koʻrinishi shu fayllarda izohda), mp3 fayllar — `audio/` papkasiga
+- Listening'da Student's Book va Workbook'ning 48 ta audiosi (24 + 24 unit) bor: `audio/a2/student/` va `audio/a2/workbook/` (64 kbps mono mp3), matnlari `a2-listening-data.js` da (audiodan avtomatik chiqarilgan, xato boʻlishi mumkin). Har bir qatorning oʻzbekcha tarjimasi bor.
+- Listening savollari — kitobdagi topshiriq: har darsda 6 ta boʻsh joyli forma (bitta soʻz yoki raqam yoziladi), `a2-listening-tasks.js` da. Javob tekshirilganda katta-kichik harf, £, «on/the», soat yozilishi (6:15 = 6.15) va oxiridagi -s farq qilmaydi; notoʻgʻri javob yonida toʻgʻrisi va u aytilgan qator chiqadi (bosilsa — shu qator eshittiriladi)
+- Reading (`a2-reading.html`): kitoblardagi 48 ta matn (har unitda Student's Book va Workbook dan bittadan), har birida True / False / Not Given savollari va izohi, matnning oʻzbekcha tarjimasi («Tarjimasi bilan»). Matnlar `a2-reading-data.js` da
+- Listening va Reading darslari ikki tabda: Student's Book va Workbook
+- Yangi dars — listening uchun `a2-listening-data.js` ga, reading uchun `a2-reading-data.js` ga, speaking uchun `a2-speaking-data.js` ga qoʻshiladi (koʻrinishi shu fayllarda izohda), mp3 fayllar — `audio/` papkasiga
 
 ## Lugʻatim: qidiruv, oʻz soʻzlarim va kundalik takrorlash
 
@@ -104,8 +106,8 @@ Alohida sahifa: https://ruzmatjs.github.io/irregular-verbs/stats.html
 ## Tuzilishi
 
 - `ui.css` — barcha sahifalar uchun umumiy koʻrinish, `ui.js` — navigatsiya (boʻlim va koʻnikma qoʻshish uchun `SECTIONS` ga bitta qator yoziladi)
-- `lessons.css`, `lessons.js` — listening va speaking uchun umumiy qism, `a2-units.js` — A2 unitlari nomi
+- `lessons.css`, `lessons.js` — listening, reading va speaking uchun umumiy qism, `a2-units.js` — A2 unitlari nomi
 
 ## Ishlatish
 
-Server kerak emas: `index.html` (bosh sahifa), `verbs.html` (feʻllar), `words.html` (A1 soʻzlar), `a2.html` (A2 soʻzlar), `a2-listening.html`, `a2-speaking.html`, `my.html` (lugʻatim) yoki `stats.html` (statistika) ni brauzerda ochsangiz kifoya. GitHub Pages uchun `sh build.sh` ularning hammasidan `docs/` ichida toʻliq sahifa yasaydi.
+Server kerak emas: `index.html` (bosh sahifa), `verbs.html` (feʻllar), `words.html` (A1 soʻzlar), `a2.html` (A2 soʻzlar), `a2-listening.html`, `a2-reading.html`, `a2-speaking.html`, `my.html` (lugʻatim) yoki `stats.html` (statistika) ni brauzerda ochsangiz kifoya. GitHub Pages uchun `sh build.sh` ularning hammasidan `docs/` ichida toʻliq sahifa yasaydi.

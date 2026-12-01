@@ -1,0 +1,191 @@
+<title>A2 Reading</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<!-- IBM Plex dagi «ʻ» juda keng (so ʻ z boʻlib koʻrinadi) — faqat shu belgi Noto Sans dan olinadi, u --body da birinchi turadi -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&text=%CA%BB%CA%BC&display=swap">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="lessons.css">
+<style>
+/* umumiy koʻrinish — ui.css da, darslarniki — lessons.css da */
+</style>
+
+<header class="top" data-section="a2" data-skill="reading">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+        <rect width="256" height="256" rx="56" fill="var(--accent)"/>
+        <g fill="none" stroke="var(--surface)" stroke-width="11" stroke-linecap="round">
+          <path d="M62 156 A33 64 0 0 1 128 156"/>
+          <path d="M128 156 A33 38 0 0 1 194 156"/>
+        </g>
+        <circle cx="62" cy="156" r="14" fill="var(--surface)"/>
+        <circle cx="128" cy="156" r="14" fill="var(--surface)"/>
+        <circle cx="194" cy="156" r="14" fill="var(--gold)"/>
+      </svg>
+      <h1>A2 Reading</h1>
+      <span class="sub" id="brandStat"></span>
+      <nav class="switch" id="secNav" aria-label="Boʻlimlar"></nav>
+    </div>
+    <div class="subnav">
+      <nav class="skills" id="skillNav" aria-label="Koʻnikmalar" hidden></nav>
+      <nav class="tabs" role="tablist" id="bookTabs" aria-label="Kitob"></nav>
+    </div>
+  </div>
+</header>
+<script src="ui.js"></script>
+<script src="a2-units.js"></script>
+<script src="a2-reading-data.js"></script>
+
+<div class="wrap">
+
+<section id="v-list">
+  <h2>Darslar</h2>
+  <p class="lede">Matnni oʻqing, keyin har bir gap matnga mosmi — <b>True</b>, <b>False</b> yoki <b>Not Given</b> — belgilang.</p>
+  <div id="lessonList"></div>
+  <div class="soon" id="soonBox">
+    <span class="flabel">Tayyorlanmoqda</span>
+    <ul id="soonList"></ul>
+  </div>
+</section>
+
+<section id="v-lesson" hidden>
+  <div class="lhead">
+    <button class="back" type="button" id="backBtn" aria-label="Darslar roʻyxatiga qaytish">←</button>
+    <div class="t"><h2 id="lTitle"></h2><p class="lede" id="lDesc"></p></div>
+  </div>
+  <div class="lgrid rgrid">
+    <article class="card rtext" id="textCard">
+      <div class="rbar">
+        <span class="rtz" id="rTuz"></span>
+        <label class="opt"><input type="checkbox" id="uzOn"><span>Tarjimasi bilan</span></label>
+      </div>
+      <div class="rbody" id="rBody"></div>
+    </article>
+    <form class="card" id="qForm">
+      <details class="more tfng">
+        <summary>True, False, Not Given nima?</summary>
+        <dl>
+          <dt>True</dt><dd>Matnda xuddi shunday deyilgan (boshqa soʻzlar bilan boʻlishi mumkin).</dd>
+          <dt>False</dt><dd>Matnda buning aksi yoki boshqacha deyilgan.</dd>
+          <dt>Not Given</dt><dd>Matnda bu haqda maʼlumot yoʻq — toʻgʻri yoki notoʻgʻri ekanini bilib boʻlmaydi.</dd>
+        </dl>
+      </details>
+      <div class="stack" id="qBox"></div>
+      <div class="verdict" id="verdict" hidden></div>
+      <p class="err" id="qErr" hidden></p>
+      <div class="actions">
+        <button class="btn" type="submit" id="checkBtn">Tekshirish</button>
+        <button class="btn ghost" type="button" id="retryBtn" hidden>Qayta ishlash</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+</div>
+
+<script>
+var KEY = "a2reading.v1";
+/* Matnlar a2-reading-data.js da. Har biri:
+   { id: "sb-01", u: 1, book: "Student's Book", title: "...", tuz: "oʻzbekcha sarlavha",
+     p: [["inglizcha xatboshi", "oʻzbekcha tarjima"], ...],
+     q: [["gap", "T" | "F" | "NG", "izoh"], ...] } */
+var LESSONS = READINGS;
+</script>
+<script src="lessons.js"></script>
+<script>
+/* Kitoblar tabi: roʻyxatda faqat tanlangan kitob darslari koʻrinadi (tanlov eslab qolinadi) */
+var BOOKS = [];
+LESSONS.forEach(function (l) { if (BOOKS.indexOf(l.book) < 0) BOOKS.push(l.book); });
+var book = BOOKS.indexOf(store.cfg.book) > -1 ? store.cfg.book : BOOKS[0];
+function inList(l) { return l.book === book; }
+function paintBooks() {
+  $("bookTabs").innerHTML = BOOKS.map(function (b, i) {
+    return '<button role="tab" type="button" data-b="' + i + '" aria-selected="' + (b === book) + '">' + esc(b) + "</button>";
+  }).join("");
+}
+$("bookTabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  book = store.cfg.book = BOOKS[+b.getAttribute("data-b")];
+  save();
+  Array.prototype.forEach.call($("bookTabs").children, function (x) { x.setAttribute("aria-selected", String(x === b)); });
+  backToList();
+});
+paintBooks();
+function lessonSize(L) { return L.q.length + " ta savol"; }
+
+var L = null, checked = false;
+var TF = [["T", "True"], ["F", "False"], ["NG", "Not Given"]];
+$("uzOn").checked = !!store.cfg.uz;
+
+function openLesson(x) {
+  L = x;
+  paintHead(L);
+  $("rTuz").textContent = L.tuz || "";
+  renderText();
+  renderQuestions();
+  $("rBody").scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- matn ---------- */
+function renderText() {
+  var uz = $("uzOn").checked;
+  $("rBody").innerHTML = '<h3 class="rtitle">' + esc(L.title) + "</h3>" + L.p.map(function (p) {
+    return '<p class="rp">' + esc(p[0]) + "</p>" + '<p class="uz"' + (uz ? "" : " hidden") + ">" + esc(p[1]) + "</p>";
+  }).join("");
+}
+$("uzOn").addEventListener("change", function () {
+  store.cfg.uz = this.checked; save();
+  Array.prototype.forEach.call(document.querySelectorAll("#rBody .uz"), function (x) { x.hidden = !$("uzOn").checked; });
+});
+
+/* ---------- savollar ---------- */
+function renderQuestions() {
+  checked = false;
+  $("qBox").innerHTML = L.q.map(function (q, i) {
+    return '<fieldset class="q" data-i="' + i + '"><legend>' + (i + 1) + ". " + esc(q[0]) + '</legend><div class="ans tf">' + TF.map(function (o) {
+      return '<label><input type="radio" name="q' + i + '" value="' + o[0] + '"><span>' + o[1] + "</span></label>";
+    }).join("") + "</div></fieldset>";
+  }).join("");
+  $("verdict").hidden = true; $("qErr").hidden = true;
+  $("checkBtn").hidden = false; $("retryBtn").hidden = true;
+}
+$("qForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (checked) return;
+  var picks = L.q.map(function (q, i) { var r = document.querySelector("input[name=q" + i + "]:checked"); return r ? r.value : ""; });
+  var miss = picks.filter(function (p) { return !p; }).length;
+  $("qErr").hidden = !miss;
+  if (miss) { $("qErr").textContent = "Yana " + miss + " ta savolga javob bering."; return; }
+  checked = true;
+  var ok = 0, n = L.q.length;
+  Array.prototype.forEach.call(document.querySelectorAll("#qBox .q"), function (f, i) {
+    var q = L.q[i];
+    Array.prototype.forEach.call(f.querySelectorAll("label"), function (lab) {
+      var v = lab.querySelector("input").value;
+      if (v === q[1]) lab.classList.add("good");
+      else if (v === picks[i]) lab.classList.add("wrong");
+      lab.querySelector("input").disabled = true;
+    });
+    if (picks[i] === q[1]) ok++;
+    if (q[2]) f.insertAdjacentHTML("beforeend", '<p class="note">' + esc(q[2]) + "</p>");
+  });
+  saveResult(L, ok, n);
+  var v = $("verdict");
+  v.hidden = false;
+  v.className = "verdict " + (ok === n ? "good" : "bad");
+  v.textContent = ok + " / " + n + " toʻgʻri. " + (ok === n ? "Barakalla!" : "Izohlarni oʻqing va matnga yana bir qarang.");
+  $("checkBtn").hidden = true; $("retryBtn").hidden = false;
+});
+$("retryBtn").addEventListener("click", function () { renderQuestions(); window.scrollTo(0, 0); });
+
+/* matn kartasi kompyuterda yonida qotib turadi va oʻz ichida suriladi */
+function fitText() {
+  var hh = document.querySelector("header.top").offsetHeight;
+  document.documentElement.style.setProperty("--hh", hh + "px");
+}
+window.addEventListener("resize", fitText);
+fitText();
+startLessons();
+</script>

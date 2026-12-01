@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p docs
 cp assets/* docs/
-SHARED="ui.css ui.js lessons.css lessons.js a2-units.js a2-listening-data.js a2-speaking-data.js verbs-data.js a1-data.js a2-data.js"
+SHARED="ui.css ui.js lessons.css lessons.js a2-units.js a2-listening-data.js a2-listening-tasks.js a2-reading-data.js a2-speaking-data.js verbs-data.js a1-data.js a2-data.js"
 cp $SHARED docs/
 # GitHub Pages fayllarni 10 daqiqa keshda saqlaydi: yangi sahifa eski css/js bilan ochilib qolmasligi uchun
 # manzilga fayl mazmunidan olingan versiya qoʻshiladi (ui.css -> ui.css?v=123456). Fayl oʻzgarsa, versiya ham oʻzgaradi.
@@ -63,7 +63,7 @@ HEAD
 }
 
 page index.html docs/index.html "Ingliz tili mashqlari — bosh sahifa" \
-  "Irregular verbs, A1 va A2 soʻzlari, listening, speaking, oʻz lugʻatingiz va kundalik takrorlash. Oʻzbek tilida." "$SITE"
+  "Irregular verbs, A1 va A2 soʻzlari, listening, reading, speaking, oʻz lugʻatingiz va kundalik takrorlash. Oʻzbek tilida." "$SITE"
 page verbs.html docs/verbs.html "Irregular Verbs Trainer" \
   "100 ta ingliz tilidagi notoʻgʻri feʻlni yodlash uchun mashq sayti. Oʻzbek tilida." "${SITE}verbs.html"
 page words.html docs/words.html "A1 Vocabulary Trainer" \
@@ -72,6 +72,8 @@ page a2.html docs/a2.html "A2 Vocabulary Trainer" \
   "A2 kursining 24 ta unitidagi 1028 ta inglizcha soʻzni yodlash uchun mashq sayti. Oʻzbek tilida." "${SITE}a2.html"
 page a2-listening.html docs/a2-listening.html "A2 Listening" \
   "A2 darajasidagi listening mashqlari: dialoglar, savollar va matni. Oʻzbek tilida." "${SITE}a2-listening.html"
+page a2-reading.html docs/a2-reading.html "A2 Reading" \
+  "A2 darajasidagi reading mashqlari: kitoblardagi matnlar, True / False / Not Given savollari va tarjimasi. Oʻzbek tilida." "${SITE}a2-reading.html"
 page a2-speaking.html docs/a2-speaking.html "A2 Speaking" \
   "A2 darajasidagi speaking mashqlari: savollar, ovoz yozish va namuna javoblar. Oʻzbek tilida." "${SITE}a2-speaking.html"
 page my.html docs/my.html "Lugʻatim — qidiruv va kundalik takrorlash" \
