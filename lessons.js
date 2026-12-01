@@ -36,7 +36,7 @@ function saveResult(L, ok, n) {
 function updateBrand() {
   var done = LESSONS.filter(function (L) { return peek(L).n; }).length;
   /* savolli dars boʻlmasa, bajarilganini sanab boʻlmaydi — faqat soni */
-  var graded = LESSONS.some(function (L) { return L.q; });
+  var graded = LESSONS.some(function (L) { return L.q || L.g; });
   $("brandStat").textContent = (graded ? done + " / " : "") + LESSONS.length + " dars";
 }
 
