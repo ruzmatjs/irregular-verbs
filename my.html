@@ -57,6 +57,22 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
 .srcchecks{display:flex;flex-wrap:wrap;gap:4px 18px}
 .howto{font-size:.86rem;color:var(--muted);margin:18px 0 0}
 .howto b{color:var(--fg);font-weight:600}
+/* soʻz kartasi: rasm, soʻz boʻlaklari, kelib chiqishi va qisqa hikoya */
+.wcard{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px;padding:12px;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);text-align:left}
+.wcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:calc(var(--r) - 4px);display:block;background:var(--line)}
+.wc-parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.wc-parts span{font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.wc-parts b{font-family:var(--mono);font-weight:600}
+.wcard p{margin:0 0 6px;font-size:.9rem;line-height:1.45}
+.wcard p small{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.wcard .wc-s{font-style:italic}
+.wcard .wc-cr{font-size:.72rem;color:var(--muted);margin:8px 0 0}
+.wcard .wc-cr a{color:inherit}
+@media (max-width:560px){.wcard{grid-template-columns:1fr}.wcard img{max-width:320px}}
+details.wcd{margin-top:6px}
+details.wcd summary{font-size:.82rem;color:var(--accent);cursor:pointer;width:max-content}
+details.wcd .wcard{margin-top:8px}
 /* mashq: maydonlar yonma-yon (feʻllarda V2 va V3) */
 .fields.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 </style>
@@ -93,6 +109,7 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
 <script src="a1-data.js"></script>
 <script src="a2-units.js"></script>
 <script src="a2-data.js"></script>
+<script src="cards-data.js"></script>
 
 <div class="wrap">
 
@@ -206,6 +223,7 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
     <form id="qform" autocomplete="off">
       <div class="fields" id="qfields"></div>
       <div class="verdict" id="verdict" hidden></div>
+      <div id="qcard" hidden></div>
       <div class="actions">
         <button class="btn" type="submit" id="checkBtn">Tekshirish</button>
         <button class="btn ghost" type="button" id="dontknowBtn">Bilmadim</button>
@@ -453,6 +471,28 @@ function spkBtn(it) {
   return TTS ? '<button class="spk mini" type="button" data-say="' + esc(it.id) + '" title="Talaffuzni eshitish" aria-label="' + esc(it.en) + ' — eshitish">' + SPKSVG + "</button>" : "";
 }
 
+/* ---------- soʻz kartasi (cards-data.js): rasm va eslab qolish uchun bogʻlanish ---------- */
+function cardKey(it) { return enBase(fold(noParen(it.v1 || it.en))); }
+function cardOf(it) {
+  var k = cardKey(it);
+  if (typeof CARDS === "undefined" || !CARDS.hasOwnProperty(k)) return null;
+  return CARDS[k].same || k;   /* apologise → apologize: bitta karta */
+}
+function cardHtml(k) {
+  var c = CARDS[k], i = c.i || [], h = '<div class="wcard"><img src="cards/' + esc(k.replace(/ /g, "-")) + '.jpg" alt="" loading="lazy"><div>';
+  if (c.p) h += '<div class="wc-parts">' + c.p.map(function (p) { return "<span><b>" + esc(p[0]) + "</b> — " + esc(p[1]) + "</span>"; }).join("") + "</div>";
+  if (c.o) h += "<p><small>Kelib chiqishi</small>" + esc(c.o) + "</p>";
+  if (c.k) h += "<p><small>Bogʻlanish</small>" + esc(c.k) + "</p>";
+  if (c.s) h += '<p class="wc-s">' + esc(c.s) + "</p>";
+  if (i[2]) h += '<p class="wc-cr">Rasm: <a href="' + esc(i[2]) + '" target="_blank" rel="noopener">' + esc(i[0] || "Wikimedia Commons") + "</a>, " + esc(i[1]) + "</p>";
+  return h + "</div></div>";
+}
+/* qidiruv va lugʻatda: yopiq turadi, bosilganda ochiladi (rasm ham faqat shunda yuklanadi) */
+function cardFold(it) {
+  var k = cardOf(it);
+  return k ? '<details class="wcd"><summary>Eslab qolish kartasi</summary>' + cardHtml(k) + "</details>" : "";
+}
+
 /* ---------- umumiy koʻrinish ---------- */
 function pips(lvl, title) {
   var h = '<span class="pips" title="' + esc(title || "Level " + lvl + " — " + LVLNAME[lvl]) + '">';
@@ -565,7 +605,7 @@ function hitHtml(g) {
   var st = g.items.map(statusHtml).filter(Boolean)[0] || "";
   return '<li class="hit found"><div class="hw"><div class="hen"><b>' + esc(it.en) + "</b>" + spkBtn(it) + "</div>" +
     '<div class="huz">' + esc(it.uz) + "</div>" + (it.note ? '<div class="hnote">' + esc(it.note) + "</div>" : "") +
-    '<div class="hmeta">' + g.items.map(chip).join("") + st + "</div></div>" +
+    '<div class="hmeta">' + g.items.map(chip).join("") + st + "</div>" + cardFold(it) + "</div>" +
     '<div class="hact">' + add + "</div></li>";
 }
 function renderSearch() {
@@ -683,7 +723,7 @@ function mineRow(it) {
   var r = store.r[it.id], asking = delAsk === it.m.id;
   return '<li class="hit" data-id="' + esc(it.m.id) + '"><div class="hw"><div class="hen"><b>' + esc(it.en) + "</b>" + spkBtn(it) + "</div>" +
     '<div class="huz">' + esc(it.uz) + "</div>" + (it.note ? '<div class="hnote">' + esc(it.note) + "</div>" : "") +
-    '<div class="hmeta">' + statusHtml(it) + (it.m.t ? "<span>Qoʻshilgan: " + it.m.t.split("-").reverse().join(".") + "</span>" : "") + "</div></div>" +
+    '<div class="hmeta">' + statusHtml(it) + (it.m.t ? "<span>Qoʻshilgan: " + it.m.t.split("-").reverse().join(".") + "</span>" : "") + "</div>" + cardFold(it) + "</div>" +
     '<div class="hact">' + (asking
       ? '<span class="hint">Oʻchirilsinmi?</span><button class="btn danger sm" type="button" data-delyes>Ha</button><button class="btn ghost sm" type="button" data-delno>Yoʻq</button>'
       : (r && r.b >= MAXB ? '<button class="btn ghost sm" type="button" data-relearn title="Yana takrorlashga qoʻshish">Qayta</button>' : "") +
@@ -989,6 +1029,7 @@ function renderQ() {
   /* javobdan oldin faqat koʻrsatilgan soʻz oʻqiladi (V2/V3 ni aytib qoʻymasin), keyin — hammasi */
   spk.onclick = function () { say(quiz && quiz.graded ? sayText(it) : it.v1 || it.en, spk); };
   $("verdict").hidden = true;
+  $("qcard").hidden = true; $("qcard").innerHTML = "";
   $("checkBtn").textContent = "Tekshirish";
   $("dontknowBtn").hidden = false;
   if (showEn && store.cfg.autoSay) say(it.v1 || it.en, spk);
@@ -1013,6 +1054,9 @@ function check(giveUp) {
   v.innerHTML = (all ? (typo ? "Toʻgʻri, faqat yozilishiga qarang" : "Toʻgʻri!") : giveUp ? "Mayli, endi eslab qoling" : "Xato") +
     '<span class="lvl">' + esc(note) + "</span>";
   v.hidden = false;
+  /* javobdan keyin soʻz kartasi: xato boʻlsa — aynan shu paytda bogʻlanish eng yaxshi esda qoladi */
+  var ck = cardOf(it);
+  if (ck) { $("qcard").innerHTML = cardHtml(ck); $("qcard").hidden = false; }
   $("checkBtn").textContent = quiz.i + 1 < quiz.queue.length ? "Keyingi →" : "Natijani koʻrish";
   $("dontknowBtn").hidden = true;
   $("spkPrompt").hidden = !TTS;
