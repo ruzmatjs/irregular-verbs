@@ -341,3 +341,20 @@ legend.step{font-size:1rem;text-transform:none;letter-spacing:0;color:var(--fg)}
   table.wt tr.hasmistake{box-shadow:inset 3px 0 0 var(--bad)}
   table.wt tr.hasmistake td.v:first-of-type{box-shadow:none}
 }
+
+/* Soʻz kartasi (rasm, boʻlaklar, kelib chiqishi, hikoya): my.html va a2.html */
+.wcard{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px;padding:12px;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);text-align:left}
+.wcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:calc(var(--r) - 4px);display:block;background:var(--line)}
+.wc-parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.wc-parts span{font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.wc-parts b{font-family:var(--mono);font-weight:600}
+.wcard p{margin:0 0 6px;font-size:.9rem;line-height:1.45}
+.wcard p small{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.wcard .wc-s{font-style:italic}
+.wcard .wc-cr{font-size:.72rem;color:var(--muted);margin:8px 0 0}
+.wcard .wc-cr a{color:inherit}
+@media (max-width:560px){.wcard{grid-template-columns:1fr}.wcard img{max-width:320px}}
+details.wcd{margin-top:6px}
+details.wcd summary{font-size:.82rem;color:var(--accent);cursor:pointer;width:max-content}
+details.wcd .wcard{margin-top:8px}
