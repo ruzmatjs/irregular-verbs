@@ -41,6 +41,8 @@
 <script src="a2-units.js"></script>
 <script src="a2-data.js"></script>
 <script src="cards-data.js"></script>
+<script src="pics-data.js"></script>
+<script src="cards-ui.js"></script>
 
 <div class="wrap">
 
@@ -885,25 +887,10 @@ function paintVerdict(h) {
   if (h.learned && !h.learnedOnly) head = (h.good ? "Toʻgʻri" : "Xato edi") + " — keyin yodlangan deb belgilandi.";
   vd.innerHTML = head + '<span class="lvl">Level ' + h.before + " → " + h.after + " · " + LVLNAME[h.after] +
     (h.mis ? " · xatolar roʻyxatida" : "") + "</span>";
-  var ck = cardOf(curWord());
-  if (ck) { $("qcard").innerHTML = cardHtml(ck); $("qcard").hidden = false; }
+  var ck = wcFind(curWord().en);   /* soʻz kartasi yoki rasm — cards-ui.js */
+  if (ck) { $("qcard").innerHTML = wcHtml(ck); $("qcard").hidden = false; }
 }
 
-/* Eslab qolish kartasi (cards-data.js): javobdan keyin koʻrsatiladi */
-function cardOf(w) {
-  var k = enBase(noParen(w.en).toLowerCase());
-  if (typeof CARDS === "undefined" || !CARDS.hasOwnProperty(k)) return null;
-  return CARDS[k].same || k;
-}
-function cardHtml(k) {
-  var c = CARDS[k], i = c.i || [], h = '<div class="wcard"><img src="cards/' + esc(k.replace(/ /g, "-")) + '.jpg" alt="" loading="lazy"><div>';
-  if (c.p) h += '<div class="wc-parts">' + c.p.map(function (p) { return "<span><b>" + esc(p[0]) + "</b> — " + esc(p[1]) + "</span>"; }).join("") + "</div>";
-  if (c.o) h += "<p><small>Kelib chiqishi</small>" + esc(c.o) + "</p>";
-  if (c.k) h += "<p><small>Bogʻlanish</small>" + esc(c.k) + "</p>";
-  if (c.s) h += '<p class="wc-s">' + esc(c.s) + "</p>";
-  if (i[2]) h += '<p class="wc-cr">Rasm: <a href="' + esc(i[2]) + '" target="_blank" rel="noopener">' + esc(i[0] || "Wikimedia Commons") + "</a>, " + esc(i[1]) + "</p>";
-  return h + "</div></div>";
-}
 
 function next() {
   if (quiz.i + 1 >= quiz.items.length) { finish(false); return; }

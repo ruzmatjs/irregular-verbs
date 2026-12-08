@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <!-- IBM Plex dagi «ʻ» juda keng (so ʻ z boʻlib koʻrinadi) — faqat shu belgi Noto Sans dan olinadi, u --body da birinchi turadi -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&text=%CA%BB%CA%BC&display=swap">
-<link rel="stylesheet" href="ui.css?v=2214626110">
+<link rel="stylesheet" href="ui.css?v=2162260471">
 <style>
 /* qidiruv */
 .searchbox{position:relative}
@@ -121,6 +121,8 @@ a.chip:hover{border-color:var(--accent);color:var(--accent)}
 <script src="a2-units.js?v=2544610294"></script>
 <script src="a2-data.js?v=1679326381"></script>
 <script src="cards-data.js?v=171709819"></script>
+<script src="pics-data.js?v=3498528451"></script>
+<script src="cards-ui.js?v=3904785700"></script>
 
 <div class="wrap">
 
@@ -482,26 +484,13 @@ function spkBtn(it) {
   return TTS ? '<button class="spk mini" type="button" data-say="' + esc(it.id) + '" title="Talaffuzni eshitish" aria-label="' + esc(it.en) + ' — eshitish">' + SPKSVG + "</button>" : "";
 }
 
-/* ---------- soʻz kartasi (cards-data.js): rasm va eslab qolish uchun bogʻlanish ---------- */
-function cardKey(it) { return enBase(fold(noParen(it.v1 || it.en))); }
-function cardOf(it) {
-  var k = cardKey(it);
-  if (typeof CARDS === "undefined" || !CARDS.hasOwnProperty(k)) return null;
-  return CARDS[k].same || k;   /* apologise → apologize: bitta karta */
-}
-function cardHtml(k) {
-  var c = CARDS[k], i = c.i || [], h = '<div class="wcard"><img src="cards/' + esc(k.replace(/ /g, "-")) + '.jpg" alt="" loading="lazy"><div>';
-  if (c.p) h += '<div class="wc-parts">' + c.p.map(function (p) { return "<span><b>" + esc(p[0]) + "</b> — " + esc(p[1]) + "</span>"; }).join("") + "</div>";
-  if (c.o) h += "<p><small>Kelib chiqishi</small>" + esc(c.o) + "</p>";
-  if (c.k) h += "<p><small>Bogʻlanish</small>" + esc(c.k) + "</p>";
-  if (c.s) h += '<p class="wc-s">' + esc(c.s) + "</p>";
-  if (i[2]) h += '<p class="wc-cr">Rasm: <a href="' + esc(i[2]) + '" target="_blank" rel="noopener">' + esc(i[0] || "Wikimedia Commons") + "</a>, " + esc(i[1]) + "</p>";
-  return h + "</div></div>";
-}
+/* ---------- soʻz kartasi yoki rasm (cards-ui.js) ---------- */
+function cardOf(it) { return wcFind(it.v1 || it.en); }
+function cardHtml(f) { return wcHtml(f); }
 /* qidiruv va lugʻatda: yopiq turadi, bosilganda ochiladi (rasm ham faqat shunda yuklanadi) */
 function cardFold(it) {
-  var k = cardOf(it);
-  return k ? '<details class="wcd"><summary>Eslab qolish kartasi</summary>' + cardHtml(k) + "</details>" : "";
+  var f = cardOf(it);
+  return f ? '<details class="wcd"><summary>' + (f.full ? "Eslab qolish kartasi" : "Rasm") + "</summary>" + wcHtml(f) + "</details>" : "";
 }
 
 /* ---------- umumiy koʻrinish ---------- */

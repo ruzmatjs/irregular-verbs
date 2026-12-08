@@ -354,7 +354,8 @@ legend.step{font-size:1rem;text-transform:none;letter-spacing:0;color:var(--fg)}
 .wcard .wc-s{font-style:italic}
 .wcard .wc-cr{font-size:.72rem;color:var(--muted);margin:8px 0 0}
 .wcard .wc-cr a{color:inherit}
-@media (max-width:560px){.wcard{grid-template-columns:1fr}.wcard img{max-width:320px}}
+.wcard.pic{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:end}
+@media (max-width:560px){.wcard,.wcard.pic{grid-template-columns:1fr}.wcard img{max-width:320px}}
 details.wcd{margin-top:6px}
 details.wcd summary{font-size:.82rem;color:var(--accent);cursor:pointer;width:max-content}
 details.wcd .wcard{margin-top:8px}

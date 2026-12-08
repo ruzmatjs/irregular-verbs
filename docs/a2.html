@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <!-- IBM Plex dagi «ʻ» juda keng (so ʻ z boʻlib koʻrinadi) — faqat shu belgi Noto Sans dan olinadi, u --body da birinchi turadi -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&text=%CA%BB%CA%BC&display=swap">
-<link rel="stylesheet" href="ui.css?v=2214626110">
+<link rel="stylesheet" href="ui.css?v=2162260471">
 <style>
 /* umumiy koʻrinish — ui.css da */
 </style>
@@ -67,6 +67,8 @@
 <script src="a2-units.js?v=2544610294"></script>
 <script src="a2-data.js?v=1679326381"></script>
 <script src="cards-data.js?v=171709819"></script>
+<script src="pics-data.js?v=3498528451"></script>
+<script src="cards-ui.js?v=3904785700"></script>
 
 <div class="wrap">
 
@@ -911,25 +913,10 @@ function paintVerdict(h) {
   if (h.learned && !h.learnedOnly) head = (h.good ? "Toʻgʻri" : "Xato edi") + " — keyin yodlangan deb belgilandi.";
   vd.innerHTML = head + '<span class="lvl">Level ' + h.before + " → " + h.after + " · " + LVLNAME[h.after] +
     (h.mis ? " · xatolar roʻyxatida" : "") + "</span>";
-  var ck = cardOf(curWord());
-  if (ck) { $("qcard").innerHTML = cardHtml(ck); $("qcard").hidden = false; }
+  var ck = wcFind(curWord().en);   /* soʻz kartasi yoki rasm — cards-ui.js */
+  if (ck) { $("qcard").innerHTML = wcHtml(ck); $("qcard").hidden = false; }
 }
 
-/* Eslab qolish kartasi (cards-data.js): javobdan keyin koʻrsatiladi */
-function cardOf(w) {
-  var k = enBase(noParen(w.en).toLowerCase());
-  if (typeof CARDS === "undefined" || !CARDS.hasOwnProperty(k)) return null;
-  return CARDS[k].same || k;
-}
-function cardHtml(k) {
-  var c = CARDS[k], i = c.i || [], h = '<div class="wcard"><img src="cards/' + esc(k.replace(/ /g, "-")) + '.jpg" alt="" loading="lazy"><div>';
-  if (c.p) h += '<div class="wc-parts">' + c.p.map(function (p) { return "<span><b>" + esc(p[0]) + "</b> — " + esc(p[1]) + "</span>"; }).join("") + "</div>";
-  if (c.o) h += "<p><small>Kelib chiqishi</small>" + esc(c.o) + "</p>";
-  if (c.k) h += "<p><small>Bogʻlanish</small>" + esc(c.k) + "</p>";
-  if (c.s) h += '<p class="wc-s">' + esc(c.s) + "</p>";
-  if (i[2]) h += '<p class="wc-cr">Rasm: <a href="' + esc(i[2]) + '" target="_blank" rel="noopener">' + esc(i[0] || "Wikimedia Commons") + "</a>, " + esc(i[1]) + "</p>";
-  return h + "</div></div>";
-}
 
 function next() {
   if (quiz.i + 1 >= quiz.items.length) { finish(false); return; }

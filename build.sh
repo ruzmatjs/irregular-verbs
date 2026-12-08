@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p docs
 cp assets/* docs/
-SHARED="ui.css ui.js lessons.css lessons.js a2-units.js a2-listening-data.js a2-listening-tasks.js a2-reading-data.js a2-speaking-data.js verbs-data.js a1-data.js a2-data.js cards-data.js"
+SHARED="ui.css ui.js lessons.css lessons.js a2-units.js a2-listening-data.js a2-listening-tasks.js a2-reading-data.js a2-speaking-data.js verbs-data.js a1-data.js a2-data.js cards-data.js pics-data.js cards-ui.js"
 cp $SHARED docs/
 # GitHub Pages fayllarni 10 daqiqa keshda saqlaydi: yangi sahifa eski css/js bilan ochilib qolmasligi uchun
 # manzilga fayl mazmunidan olingan versiya qoʻshiladi (ui.css -> ui.css?v=123456). Fayl oʻzgarsa, versiya ham oʻzgaradi.
@@ -22,7 +22,7 @@ done
 VERS="${VERS#;}"
 # audio/ ichida ichki papkalar ham bor (audio/a2/student, audio/a2/workbook), shuning uchun -r
 # soʻz kartalari rasmlari (cards/<soʻz>.jpg)
-if [ -d cards ]; then rm -rf docs/cards && mkdir -p docs/cards && cp -r cards/. docs/cards/; fi
+for d in cards pics; do if [ -d $d ]; then rm -rf docs/$d && mkdir -p docs/$d && cp -r $d/. docs/$d/; fi; done
 if [ -d audio ]; then rm -rf docs/audio && mkdir -p docs/audio && cp -r audio/. docs/audio/; fi
 
 SITE="https://ruzmatjs.github.io/irregular-verbs/"
