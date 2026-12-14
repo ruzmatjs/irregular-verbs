@@ -1108,7 +1108,9 @@ function finish(early) {
   $("rscore").innerHTML = firstOk + " / " + asked;
   $("rline").textContent = "birinchi urinishda toʻgʻri topildi" + (q.wrong.length ? " — xato qilinganlari ertaga yana chiqadi." : ". Barakalla!");
   $("rwrong").innerHTML = q.wrong.length ? '<ul class="res-list">' + q.wrong.map(function (it) {
-    return '<li><span class="w">' + esc(it.en) + '</span> <span class="c">— ' + esc(it.uz) + "</span></li>";
+    var m = wcMini(it.en);   /* rasm va hikoya — soʻzni qayta eslab qolish uchun (cards-ui.js) */
+    return "<li" + (m ? ' class="has-pic"' : "") + '><div class="res-txt"><span class="w">' + esc(it.en) + '</span> <span class="c">— ' + esc(it.uz) + "</span>" +
+      (m ? m.s : "") + "</div>" + (m ? m.img : "") + "</li>";
   }).join("") + "</ul>" : "";
   var btns = "";
   if (q.kind === "daily") {

@@ -14,6 +14,16 @@ function wcFind(en) {
   return null;
 }
 function wcEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+/* Natijalar roʻyxati uchun: qator oʻngidagi rasm va (toʻliq kartada) eslab qolish hikoyasi. Rasm yoʻq boʻlsa — null */
+function wcMini(en) {
+  var f = wcFind(en);
+  if (!f) return null;
+  var c = f.full ? CARDS[f.k] : {};
+  return {
+    img: '<img class="res-pic" src="' + (f.full ? "cards/" : "pics/") + wcEsc(encodeURIComponent(f.k.replace(/ /g, "-"))) + '.jpg" alt="" loading="lazy">',
+    s: c.s ? '<span class="res-s">' + wcEsc(c.s) + "</span>" : ""
+  };
+}
 function wcHtml(f) {
   var c = f.full ? CARDS[f.k] : { i: PICS[f.k] }, i = c.i || [];
   var h = '<div class="wcard' + (f.full ? "" : " pic") + '"><img src="' + (f.full ? "cards/" : "pics/") +

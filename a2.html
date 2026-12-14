@@ -1029,9 +1029,11 @@ function finish(early) {
   box.innerHTML = "";
   if (q.wrongList.length) {
     box.innerHTML = '<ul class="res-list">' + q.wrongList.map(function (x) {
-      return '<li><span class="w">' + esc(x.w.en) + "</span> " + rdSpan(x.w.en) + ' <span class="c">— ' + esc(x.w.uz) + "</span> " +
+      var m = wcMini(x.w.en);   /* rasm va hikoya — soʻzni qayta eslab qolish uchun (cards-ui.js) */
+      return "<li" + (m ? ' class="has-pic"' : "") + '><div class="res-txt"><span class="w">' + esc(x.w.en) + "</span> " + rdSpan(x.w.en) + ' <span class="c">— ' + esc(x.w.uz) + "</span> " +
         (TTS ? spkBtn(x.w) : "") + " " + starBtn(x.w) +
-        (x.mine !== null ? '<br><span class="mine">siz: ' + esc(x.mine || "—") + "</span>" : "") + " " + pips(peek(x.w).lvl) + "</li>";
+        (x.mine !== null ? '<br><span class="mine">siz: ' + esc(x.mine || "—") + "</span>" : "") + " " + pips(peek(x.w).lvl) +
+        (m ? m.s : "") + "</div>" + (m ? m.img : "") + "</li>";
     }).join("") + "</ul>";
   }
   var wrong = q.wrongList.map(function (x) { return x.w; });
